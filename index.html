@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convict OS Ultimate | 囚徒健身终极系统 (六艺+支援+爆发)</title>
+    <script src="https://cdn.tailwindcss.com" onerror="console.error('Tailwind加载失败')"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js" onerror="console.error('Chart.js加载失败')"></script>
+    <script>
+        // 如果外部资源加载失败，提供基本功能
+        if (typeof Chart === 'undefined') {
+            window.Chart = class FakeChart {
+                constructor() { console.log('图表功能暂不可用'); }
+                destroy() {}
+            };
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Black+Ops+One&family=Orbitron:wght@400;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer base {
+            :root {
+                --orange: #f97316;
+                --orange-dark: #ea580c;
+                --cyan: #06b6d4;
+                --purple: #8b5cf6;
+                --red: #ef4444;
+                --bg: #050505;
+                --panel: #0a0a0a;
+            }
+            body {
+                font-family: 'Noto Sans SC', sans-serif;
+                background-color: var(--bg);
+                color: #e5e5e5;
+                background-image: 
+                    linear-gradient(rgba(249, 115, 22, 0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(249, 115, 22, 0.03) 1px, transparent 1px);
+                background-size: 30px 30px;
+            }
+            .font-display { font-family: 'Black Ops One', cursive; }
+            .font-tech { font-family: 'Orbitron', sans-serif; }
+            .font-mono { font-family: 'Roboto Mono', monospace; }
+        }
+        @layer components {
+            .glass-panel {
+                background: rgba(10, 10, 10, 0.85);
+                backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .level-card {
+                background: linear-gradient(145deg, #111 0%, #1a1a1a 100%);
+                border: 1px solid #222;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                position: relative;
+                overflow: hidden;
+            }
+            .level-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.1), transparent);
+                transition: left 0.5s;
+            }
+            .level-card:hover::before { left: 100%; }
+            .level-card:hover {
+                border-color: var(--orange);
+                transform: translateY(-2px);
+                box-shadow: 0 10px 30px rgba(249, 115, 22, 0.2);
+            }
+            .completed {
+                border-color: #22c55e !important;
+                background: linear-gradient(145deg, #052e16 0%, #0f3d1f 100%) !important;
+            }
+            .completed-cc2 {
+                border-color: #06b6d4 !important;
+                background: linear-gradient(145deg, #083344 0%, #164e63 100%) !important;
+            }
+            .completed-explosive {
+                border-color: #ef4444 !important;
+                background: linear-gradient(145deg, #450a0a 0%, #7f1d1d 100%) !important;
+            }
+            .muscle-part { transition: all 0.3s; cursor: pointer; }
+            .muscle-part:hover { filter: drop-shadow(0 0 8px currentColor); transform: scale(1.05); }
+            .achievement-badge {
+                background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%);
+                border: 1px solid #333;
+                transition: all 0.3s;
+            }
+            .achievement-badge.unlocked {
+                border-color: #fbbf24;
+                background: linear-gradient(135deg, #422006 0%, #1a1a1a 100%);
+                box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+            }
+            .tab-btn {
+                position: relative;
+                overflow: hidden;
+            }
+            .tab-btn.active {
+                color: var(--orange);
+                border-bottom: 2px solid var(--orange);
+            }
+            .tab-btn-cc2.active {
+                color: var(--cyan);
+                border-bottom: 2px solid var(--cyan);
+            }
+            .tab-btn-explosive.active {
+                color: var(--red);
+                border-bottom: 2px solid var(--red);
+            }
+            .category-badge-cc2 {
+                background: rgba(6, 182, 212, 0.2);
+                color: #06b6d4;
+                border: 1px solid rgba(6, 182, 212, 0.3);
+            }
+            .category-badge-explosive {
+                background: rgba(239, 68, 68, 0.2);
+                color: #ef4444;
+                border: 1px solid rgba(239, 68, 68, 0.3);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+                    <div class="w-10 h-10 bg-gradient-to-br from-orange-600 to-red-700 rounded-lg flex items-center justify-center font-display text-black font-bold text-xl">C</div>
+                    <div class="hidden sm:block">
+                        <div class="font-display text-lg text-white tracking-wider">CONVICT OS</div>
+                        <div class="text-[10px] text-orange-500 font-mono">ULTIMATE v6.0</div>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center gap-1">
+                    <button onclick="switchTab('dashboard')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-white/5 text-orange-500" data-tab="dashboard">指挥</button>
+                    <button onclick="switchTab('training')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-white/5 text-gray-400 hover:text-white" data-tab="training">训练</button>
+                    <button onclick="switchTab('periodization')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-white/5 text-gray-400 hover:text-white" data-tab="periodization">周期</button>
+                    <button onclick="switchTab('nutrition')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-white/5 text-gray-400 hover:text-white" data-tab="nutrition">营养</button>
+                    <button onclick="switchTab('analytics')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-white/5 text-gray-400 hover:text-white" data-tab="analytics">数据</button>
+                    <button onclick="switchTab('achievements')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all hover:bg-white/5 text-gray-400 hover:text-white" data-tab="achievements">成就</button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="exportData()" class="p-2 rounded-lg hover:bg-white/5 text-gray-400 transition-colors" title="导出备份">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-4 10h6a2 2 0 002-2v-8a2 2 0 00-2-2h-6a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    </button>
+                    <input type="file" id="import-file" class="hidden" accept=".json" onchange="importData(this)">
+                    <button onclick="document.getElementById('import-file').click()" class="p-2 rounded-lg hover:bg-white/5 text-gray-400 transition-colors" title="导入备份">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-white/5 text-gray-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden glass-panel border-t border-white/10">
+            <div class="px-4 py-3 space-y-1">
+                <button onclick="switchTab('dashboard')" class="block w-full text-left px-3 py-2 rounded-lg text-orange-500 font-medium">指挥</button>
+                <button onclick="switchTab('training')" class="block w-full text-left px-3 py-2 rounded-lg text-gray-400 hover:text-white">训练</button>
+                <button onclick="switchTab('periodization')" class="block w-full text-left px-3 py-2 rounded-lg text-gray-400 hover:text-white">周期</button>
+                <button onclick="switchTab('nutrition')" class="block w-full text-left px-3 py-2 rounded-lg text-gray-400 hover:text-white">营养</button>
+                <button onclick="switchTab('analytics')" class="block w-full text-left px-3 py-2 rounded-lg text-gray-400 hover:text-white">数据</button>
+                <button onclick="switchTab('achievements')" class="block w-full text-left px-3 py-2 rounded-lg text-gray-400 hover:text-white">成就</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-content space-y-6">
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Main Status -->
+                <div class="lg:col-span-2 glass-panel rounded-2xl p-6 border border-orange-900/30 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-r from-orange-600/10 via-transparent to-cyan-600/10"></div>
+                    <div class="relative">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <div class="text-orange-500 font-mono text-sm mb-1">SYSTEM STATUS: <span id="system-status-text">STANDBY</span></div>
+                                <h1 class="text-3xl font-bold text-white font-display">指挥中枢</h1>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-500 font-tech" id="xp-display">0</div>
+                                <div class="text-xs text-gray-500 font-mono">XP TOTAL</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                            <div class="bg-black/40 rounded-xl p-3 border border-white/5">
+                                <div class="text-2xl mb-1">🔥</div>
+                                <div class="text-lg font-bold text-white" id="streak-display">0</div>
+                                <div class="text-xs text-gray-500">连续天数</div>
+                            </div>
+                            <div class="bg-black/40 rounded-xl p-3 border border-white/5">
+                                <div class="text-2xl mb-1">📊</div>
+                                <div class="text-lg font-bold text-white" id="level-display">1</div>
+                                <div class="text-xs text-gray-500">当前等级</div>
+                            </div>
+                            <div class="bg-black/40 rounded-xl p-3 border border-white/5">
+                                <div class="text-2xl mb-1">💪</div>
+                                <div class="text-lg font-bold text-white" id="total-workouts">0</div>
+                                <div class="text-xs text-gray-500">总训练</div>
+                            </div>
+                            <div class="bg-black/40 rounded-xl p-3 border border-white/5">
+                                <div class="text-2xl mb-1">🎯</div>
+                                <div class="text-lg font-bold text-white" id="completion-rate">0%</div>
+                                <div class="text-xs text-gray-500">六艺掌握</div>
+                            </div>
+                        </div>
+
+                        <!-- New Stats Row for CC2 & Explosive -->
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="bg-cyan-950/30 rounded-xl p-3 border border-cyan-900/30">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="text-lg font-bold text-cyan-400" id="cc2-progress">0%</div>
+                                        <div class="text-xs text-cyan-600">支援训练 (CC2)</div>
+                                    </div>
+                                    <div class="text-2xl">🛡️</div>
+                                </div>
+                            </div>
+                            <div class="bg-red-950/30 rounded-xl p-3 border border-red-900/30">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="text-lg font-bold text-red-400" id="explosive-progress">0%</div>
+                                        <div class="text-xs text-red-600">爆发力六功</div>
+                                    </div>
+                                    <div class="text-2xl">⚡</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button onclick="quickStart('strength')" class="flex-1 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-bold transition-all text-sm">力量模式</button>
+                            <button onclick="quickStart('mass')" class="flex-1 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition-all text-sm">增肌模式</button>
+                            <button onclick="quickStart('gtg')" class="flex-1 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg font-bold transition-all text-sm">GTG模式</button>
+                            <button onclick="quickStart('explosive')" class="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold transition-all text-sm">爆发模式</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Muscle Map -->
+                <div class="glass-panel rounded-2xl p-6 border border-white/10">
+                    <h3 class="text-sm font-bold text-gray-400 mb-4 font-tech">MUSCLE STATUS</h3>
+                    <div class="relative h-64 flex items-center justify-center" id="muscle-map-container">
+                        <svg viewBox="0 0 200 400" class="w-full h-full max-w-[200px]">
+                            <defs>
+                                <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#22c55e;stop-opacity:0.8" />
+                                    <stop offset="100%" style="stop-color:#16a34a;stop-opacity:0.6" />
+                                </linearGradient>
+                                <linearGradient id="gradYellow" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#eab308;stop-opacity:0.8" />
+                                    <stop offset="100%" style="stop-color:#ca8a04;stop-opacity:0.6" />
+                                </linearGradient>
+                                <linearGradient id="gradRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#ef4444;stop-opacity:0.8" />
+                                    <stop offset="100%" style="stop-color:#dc2626;stop-opacity:0.6" />
+                                </linearGradient>
+                                <linearGradient id="gradGray" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#6b7280;stop-opacity:0.6" />
+                                    <stop offset="100%" style="stop-color:#374151;stop-opacity:0.4" />
+                                </linearGradient>
+                                <linearGradient id="gradCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#06b6d4;stop-opacity:0.8" />
+                                    <stop offset="100%" style="stop-color:#0891b2;stop-opacity:0.6" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Chest -->
+                            <path class="muscle-part" data-muscle="chest" data-name="胸肌" 
+                                d="M60,50 Q100,40 140,50 L140,90 Q100,100 60,90 Z" fill="url(#gradGray)" stroke="#4b5563" stroke-width="2"/>
+                            <!-- Abs -->
+                            <path class="muscle-part" data-muscle="abs" data-name="腹肌" 
+                                d="M75,95 L125,95 L125,160 Q100,170 75,160 Z" fill="url(#gradGray)" stroke="#4b5563" stroke-width="2"/>
+                            <!-- Quads -->
+                            <path class="muscle-part" data-muscle="quads" data-name="股四头" 
+                                d="M65,200 L95,200 L95,320 L65,320 Z M105,200 L135,200 L135,320 L105,320 Z" fill="url(#gradGray)" stroke="#4b5563" stroke-width="2"/>
+                            <!-- Shoulders -->
+                            <path class="muscle-part" data-muscle="delts" data-name="三角肌" 
+                                d="M45,45 L60,50 L60,75 L45,70 Z M140,50 L155,45 L155,70 L140,75 Z" fill="url(#gradGray)" stroke="#4b5563" stroke-width="2"/>
+                            <!-- Back -->
+                            <path class="muscle-part" data-muscle="lats" data-name="背阔肌" 
+                                d="M70,50 L60,100 L140,100 L130,50" fill="none" stroke="#374151" stroke-width="2" opacity="0.5"/>
+                            <!-- Neck (CC2) -->
+                            <path class="muscle-part" data-muscle="neck" data-name="颈部" 
+                                d="M85,25 L115,25 L115,40 L85,40 Z" fill="url(#gradGray)" stroke="#4b5563" stroke-width="1.5"/>
+                            <!-- Forearms/Grip (CC2) -->
+                            <path class="muscle-part" data-muscle="forearms" data-name="前臂/握力" 
+                                d="M40,75 L55,80 L55,120 L40,115 Z M145,80 L160,75 L160,115 L145,120 Z" fill="url(#gradGray)" stroke="#4b5563" stroke-width="1.5"/>
+                            <!-- Side Chain (CC2) -->
+                            <path class="muscle-part" data-muscle="obliques" data-name="侧链/人旗" 
+                                d="M125,95 L140,100 L140,160 L125,150 Z M75,95 L60,100 L60,160 L75,150 Z" fill="url(#gradGray)" stroke="#4b5563" stroke-width="1.5" opacity="0.6"/>
+
+                            <text x="100" y="75" text-anchor="middle" fill="#9ca3af" font-size="11" font-weight="bold" pointer-events="none">胸肌</text>
+                            <text x="100" y="130" text-anchor="middle" fill="#9ca3af" font-size="11" font-weight="bold" pointer-events="none">腹肌</text>
+                            <text x="100" y="265" text-anchor="middle" fill="#9ca3af" font-size="11" font-weight="bold" pointer-events="none">腿部</text>
+                            <text x="100" y="35" text-anchor="middle" fill="#06b6d4" font-size="9" font-weight="bold" pointer-events="none">颈部</text>
+                        </svg>
+                    </div>
+                    <div class="mt-3 flex justify-between text-xs">
+                        <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-green-500"></div><span class="text-gray-400">已恢复</span></div>
+                        <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-yellow-500"></div><span class="text-gray-400">疲劳</span></div>
+                        <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-red-500"></div><span class="text-gray-400">过度</span></div>
+                        <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-cyan-500"></div><span class="text-gray-400">支援肌</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic AI Recommendation -->
+            <div class="glass-panel rounded-2xl p-6 border border-cyan-900/30 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl"></div>
+                <div class="relative flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-cyan-600 to-blue-600 flex items-center justify-center shrink-0">
+                        <span class="text-2xl">🧠</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <h3 class="text-lg font-bold text-white">AI 训练分析</h3>
+                            <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 text-xs">LIVE</span>
+                        </div>
+                        <div id="ai-recommendation" class="text-gray-300 text-sm leading-relaxed">
+                            正在分析您的训练数据...
+                        </div>
+                        <div class="mt-4 flex gap-3">
+                            <button onclick="generateAIRecommendation()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-bold transition-all">刷新分析</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRAINING TAB -->
+        <div id="tab-training" class="tab-content hidden space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-white font-display">训练体系</h2>
+                    <p class="text-gray-400 text-sm">六艺力量 · 支援训练(CC2) · 爆发力六功</p>
+                </div>
+                <button onclick="startWorkout()" class="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-bold transition-all flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    开始训练
+                </button>
+            </div>
+
+            <!-- Sub Navigation for Training Categories -->
+            <div class="flex gap-1 bg-black/30 p-1 rounded-xl overflow-x-auto">
+                <button onclick="switchTrainingTab('cc1')" id="btn-cc1" class="tab-btn active flex-1 py-2 px-4 rounded-lg text-sm font-bold transition-all whitespace-nowrap">
+                    <span class="text-orange-500">六艺十式</span> <span class="text-xs text-gray-500 ml-1">力量基础</span>
+                </button>
+                <button onclick="switchTrainingTab('cc2')" id="btn-cc2" class="tab-btn-cc2 flex-1 py-2 px-4 rounded-lg text-sm font-bold text-gray-400 hover:text-cyan-400 transition-all whitespace-nowrap">
+                    <span class="text-cyan-500">三件宝</span> <span class="text-xs text-gray-500 ml-1">支援训练</span>
+                </button>
+                <button onclick="switchTrainingTab('explosive')" id="btn-explosive" class="tab-btn-explosive flex-1 py-2 px-4 rounded-lg text-sm font-bold text-gray-400 hover:text-red-400 transition-all whitespace-nowrap">
+                    <span class="text-red-500">六功</span> <span class="text-xs text-gray-500 ml-1">爆发力</span>
+                </button>
+            </div>
+
+            <!-- CC1 Content (Original) -->
+            <div id="training-cc1" class="training-sub-tab">
+                <div id="training-container-cc1" class="space-y-6"></div>
+            </div>
+
+            <!-- CC2 Content -->
+            <div id="training-cc2" class="training-sub-tab hidden">
+                <div class="mb-4 p-4 bg-cyan-950/20 border border-cyan-900/30 rounded-xl">
+                    <h3 class="text-cyan-400 font-bold mb-2">🛡️ 囚徒健身二 · 支援肌肉与关节</h3>
+                    <p class="text-sm text-gray-400">预防伤病，强化薄弱环节。颈部防「车祸颈」，侧链练人旗，握力抓单杠。</p>
+                </div>
+                <div id="training-container-cc2" class="space-y-6"></div>
+            </div>
+
+            <!-- Explosive Content -->
+            <div id="training-explosive" class="training-sub-tab hidden">
+                <div class="mb-4 p-4 bg-red-950/20 border border-red-900/30 rounded-xl">
+                    <h3 class="text-red-400 font-bold mb-2">⚡ 囚徒爆发力 · 六功</h3>
+                    <p class="text-sm text-gray-400">在掌握六艺基础后，发展爆发力与速度。击掌、跳跃、高拉，成为真正的「体能野兽」。</p>
+                </div>
+                <div id="training-container-explosive" class="space-y-6"></div>
+            </div>
+        </div>
+
+        <!-- Other tabs placeholder -->
+        <div id="tab-periodization" class="tab-content hidden">
+            <h2 class="text-3xl font-bold text-white font-display mb-6">周期化训练</h2>
+            <div class="glass-panel rounded-2xl p-6 border border-white/10">
+                <div class="grid md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-orange-950/30 p-4 rounded-xl border border-orange-900/30 text-center cursor-pointer hover:bg-orange-950/50 transition-all" onclick="alert('力量周期：以六艺慢速动作为主，8-12周，建立基础力量')">
+                        <div class="text-2xl mb-2">💪</div>
+                        <div class="text-orange-500 font-bold">力量周期</div>
+                        <div class="text-xs text-gray-500">六艺基础期</div>
+                    </div>
+                    <div class="bg-cyan-950/30 p-4 rounded-xl border border-cyan-900/30 text-center cursor-pointer hover:bg-cyan-950/50 transition-all" onclick="alert('支援周期：每周2次CC2训练，强化颈部、侧链、握力')">
+                        <div class="text-2xl mb-2">🛡️</div>
+                        <div class="text-cyan-500 font-bold">支援周期</div>
+                        <div class="text-xs text-gray-500">三件宝强化</div>
+                    </div>
+                    <div class="bg-red-950/30 p-4 rounded-xl border border-red-900/30 text-center cursor-pointer hover:bg-red-950/50 transition-all" onclick="alert('爆发周期：在力量基础牢固后，进行六功爆发力训练。注意：需先达到六艺第5式以上')">
+                        <div class="text-2xl mb-2">⚡</div>
+                        <div class="text-red-500 font-bold">爆发周期</div>
+                        <div class="text-xs text-gray-500">六功速度期</div>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-center">功能开发中...请先记录训练数据</p>
+            </div>
+        </div>
+
+        <div id="tab-nutrition" class="tab-content hidden">
+            <h2 class="text-3xl font-bold text-white font-display mb-6">营养计算</h2>
+            <div class="glass-panel rounded-2xl p-6 border border-white/10 space-y-4">
+                <div class="grid md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">体重 (kg)</label>
+                        <input type="number" id="nut-weight" value="70" class="w-full bg-black/50 border border-gray-700 rounded-lg px-3 py-2 text-white" oninput="calculateNutrition()">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">体脂率 (%)</label>
+                        <input type="number" id="nut-bodyfat" value="15" class="w-full bg-black/50 border border-gray-700 rounded-lg px-3 py-2 text-white" oninput="calculateNutrition()">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">活动量</label>
+                        <select id="nut-activity" class="w-full bg-black/50 border border-gray-700 rounded-lg px-3 py-2 text-white" onchange="calculateNutrition()">
+                            <option value="1.2">久坐</option>
+                            <option value="1.375">轻度</option>
+                            <option value="1.55" selected>中度训练</option>
+                            <option value="1.725">高强度</option>
+                            <option value="1.9">极限/爆发力期</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">目标</label>
+                        <select id="nut-goal" class="w-full bg-black/50 border border-gray-700 rounded-lg px-3 py-2 text-white" onchange="calculateNutrition()">
+                            <option value="cut">减脂</option>
+                            <option value="maintain" selected>维持</option>
+                            <option value="bulk">增肌</option>
+                            <option value="power">爆发力/表现</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-4 mt-4">
+                    <div class="bg-black/30 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-orange-500" id="calories">2,450</div>
+                        <div class="text-xs text-gray-500">热量(kcal)</div>
+                    </div>
+                    <div class="bg-black/30 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-blue-500" id="protein">140g</div>
+                        <div class="text-xs text-gray-500">蛋白质</div>
+                    </div>
+                    <div class="bg-black/30 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-yellow-500" id="carbs">280g</div>
+                        <div class="text-xs text-gray-500">碳水</div>
+                    </div>
+                    <div class="bg-black/30 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-purple-500" id="fats">65g</div>
+                        <div class="text-xs text-gray-500">脂肪</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-analytics" class="tab-content hidden">
+            <h2 class="text-3xl font-bold text-white font-display mb-6">数据分析</h2>
+            <div id="analytics-empty" class="glass-panel rounded-2xl p-12 text-center border border-white/10">
+                <div class="text-6xl mb-4">📊</div>
+                <h3 class="text-xl font-bold text-white mb-2">暂无数据</h3>
+                <p class="text-gray-400">完成几次训练后，这里将显示你的训练趋势分析。</p>
+                <button onclick="switchTab('training')" class="mt-4 px-6 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg">去训练</button>
+            </div>
+            <div id="analytics-content" class="hidden space-y-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="glass-panel rounded-2xl p-6 border border-white/10 h-80">
+                        <h3 class="text-lg font-bold text-white mb-4">周训练量</h3>
+                        <div class="h-60 relative"><canvas id="volume-chart"></canvas></div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-6 border border-white/10 h-80">
+                        <h3 class="text-lg font-bold text-white mb-4">六艺分布</h3>
+                        <div class="h-60 relative"><canvas id="radar-chart"></canvas></div>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="glass-panel rounded-2xl p-6 border border-cyan-900/30 h-80">
+                        <h3 class="text-lg font-bold text-cyan-400 mb-4">支援训练进度 (CC2)</h3>
+                        <div class="h-60 relative"><canvas id="cc2-radar-chart"></canvas></div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-6 border border-red-900/30 h-80">
+                        <h3 class="text-lg font-bold text-red-400 mb-4">爆发力六功</h3>
+                        <div class="h-60 relative"><canvas id="explosive-radar-chart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-achievements" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-white font-display">成就系统</h2>
+                <div class="text-right">
+                    <div class="text-sm text-gray-400">已解锁</div>
+                    <div class="text-2xl font-bold text-yellow-500"><span id="achievements-unlocked">0</span> / <span id="achievements-total">18</span></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="achievements-grid"></div>
+        </div>
+
+    <!-- Workout Modal -->
+    <div id="workout-modal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl hidden flex flex-col">
+        <div class="flex justify-between items-center p-6 border-b border-white/10">
+            <div>
+                <h2 class="text-2xl font-bold text-white font-display">训练记录</h2>
+                <div class="text-orange-500 font-mono text-sm" id="workout-timer">00:00:00</div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="finishWorkout()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold">完成</button>
+                <button onclick="closeWorkoutModal()" class="p-2 text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-6" id="workout-exercises"></div>
+
+        <!-- 计时器控制面板 -->
+        <div id="timer-panel" class="hidden bg-gradient-to-r from-gray-900 to-black border-t border-orange-900/30 p-4">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span id="timer-type-icon" class="text-2xl">⏱️</span>
+                    <span id="timer-type-label" class="font-bold text-white">组间休息</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="timer-round" class="text-sm text-gray-400 hidden">轮次 1/8</span>
+                    <button onclick="stopTimer()" class="p-2 hover:bg-white/10 rounded-lg text-red-400">✕</button>
+                </div>
+            </div>
+
+            <!-- 主计时显示 -->
+            <div class="text-center mb-4">
+                <div id="timer-display" class="text-6xl font-bold font-mono text-orange-500 tracking-wider">00:00</div>
+                <div id="timer-status" class="text-sm text-gray-400 mt-1">准备</div>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="w-full bg-gray-800 rounded-full h-3 mb-4 overflow-hidden">
+                <div id="timer-progress" class="bg-gradient-to-r from-orange-600 to-yellow-500 h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="grid grid-cols-4 gap-2 mb-3">
+                <button onclick="startRestTimer(30)" class="py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm text-gray-300">30秒</button>
+                <button onclick="startRestTimer(60)" class="py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm text-gray-300">60秒</button>
+                <button onclick="startRestTimer(90)" class="py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm text-gray-300">90秒</button>
+                <button onclick="startRestTimer(120)" class="py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm text-gray-300">2分钟</button>
+            </div>
+
+            <!-- 高级计时器切换 -->
+            <div class="flex gap-2 border-t border-gray-800 pt-3">
+                <button onclick="toggleTimerMode('hold')" class="flex-1 py-2 bg-cyan-900/30 hover:bg-cyan-900/50 border border-cyan-800 rounded-lg text-sm text-cyan-400">
+                    🧘 静态保持
+                </button>
+                <button onclick="toggleTimerMode('tabata')" class="flex-1 py-2 bg-red-900/30 hover:bg-red-900/50 border border-red-800 rounded-lg text-sm text-red-400">
+                    ⚡ Tabata
+                </button>
+                <button onclick="toggleTimerMode('gtg')" class="flex-1 py-2 bg-purple-900/30 hover:bg-purple-900/50 border border-purple-800 rounded-lg text-sm text-purple-400">
+                    🔄 GTG
+                </button>
+            </div>
+
+            <!-- Tabata设置面板 -->
+            <div id="tabata-settings" class="hidden mt-3 p-3 bg-black/30 rounded-lg">
+                <div class="grid grid-cols-3 gap-2 text-sm">
+                    <div>
+                        <label class="block text-gray-500 text-xs mb-1">工作(秒)</label>
+                        <input type="number" id="tabata-work" value="20" class="w-full bg-gray-800 rounded px-2 py-1 text-white text-center">
+                    </div>
+                    <div>
+                        <label class="block text-gray-500 text-xs mb-1">休息(秒)</label>
+                        <input type="number" id="tabata-rest" value="10" class="w-full bg-gray-800 rounded px-2 py-1 text-white text-center">
+                    </div>
+                    <div>
+                        <label class="block text-gray-500 text-xs mb-1">轮数</label>
+                        <input type="number" id="tabata-rounds" value="8" class="w-full bg-gray-800 rounded px-2 py-1 text-white text-center">
+                    </div>
+                </div>
+                <button onclick="startTabata()" class="w-full mt-2 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-white font-bold">开始 Tabata</button>
+            </div>
+
+            <!-- 静态保持设置面板 -->
+            <div id="hold-settings" class="hidden mt-3 p-3 bg-black/30 rounded-lg">
+                <div class="flex gap-2">
+                    <button onclick="startHoldTimer(30)" class="flex-1 py-2 bg-cyan-800 hover:bg-cyan-700 rounded-lg text-sm text-white">30秒</button>
+                    <button onclick="startHoldTimer(60)" class="flex-1 py-2 bg-cyan-800 hover:bg-cyan-700 rounded-lg text-sm text-white">1分钟</button>
+                    <button onclick="startHoldTimer(120)" class="flex-1 py-2 bg-cyan-800 hover:bg-cyan-700 rounded-lg text-sm text-white">2分钟</button>
+                    <button onclick="startCustomHold()" class="flex-1 py-2 bg-cyan-900 hover:bg-cyan-800 rounded-lg text-sm text-white">自定义</button>
+                </div>
+            </div>
+
+            <!-- GTG记录 -->
+            <div id="gtg-display" class="hidden mt-3 p-3 bg-black/30 rounded-lg text-center">
+                <div class="text-sm text-gray-400">今日GTG组数</div>
+                <div id="gtg-count" class="text-3xl font-bold text-purple-500">0</div>
+                <button onclick="recordGTG()" class="mt-2 w-full py-2 bg-purple-600 hover:bg-purple-700 rounded-lg text-white">记录一组</button>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-white/10 bg-black/50">
+            <div class="flex gap-2">
+                <button onclick="addExerciseToWorkout()" class="flex-1 py-3 bg-white/5 hover:bg-white/10 border border-dashed border-white/20 rounded-lg text-gray-400 hover:text-white transition-all">+ 添加动作</button>
+                <button onclick="toggleTimerPanel()" class="px-4 py-3 bg-orange-900/30 hover:bg-orange-900/50 border border-orange-800 rounded-lg text-orange-400" title="计时器">
+                    ⏱️
+                </button>
+            </div>
+        </div>
+    </div>
+    </main>
+
+    <script>
+    // 调试与错误处理
+    window.onerror = function(msg, url, line) {
+        console.error('JS错误:', msg, '行:', line);
+        alert('JavaScript错误: ' + msg + ' (行:' + line + ')');
+        return false;
+    };
+    console.log('Convict OS v6.0 加载中...');
+
+    // ==================== DATA DEFINITIONS ====================
+
+    // CC1 - Original Big Six
+    const cc1Data = {
+        pushup: { 
+            name: "俯卧撑", 
+            icon: "💪", 
+            category: "cc1",
+            muscles: ["chest", "triceps", "shoulders"], 
+            levels: [
+                { name: "墙壁俯卧撑", reps: "3x50" }, { name: "上斜俯卧撑", reps: "3x40" },
+                { name: "膝盖俯卧撑", reps: "3x30" }, { name: "半俯卧撑", reps: "2x25" },
+                { name: "标准俯卧撑", reps: "2x20" }, { name: "窄距俯卧撑", reps: "2x20" },
+                { name: "偏重俯卧撑", reps: "2x20es" }, { name: "单臂半俯卧撑", reps: "2x20es" },
+                { name: "单臂俯卧撑", reps: "2x20es" }, { name: "单臂单腿俯卧撑", reps: "1x10es" }
+            ]
+        },
+        squat: { 
+            name: "深蹲", 
+            icon: "🦵", 
+            category: "cc1",
+            muscles: ["quads", "glutes", "hamstrings"], 
+            levels: [
+                { name: "肩倒立深蹲", reps: "3x50" }, { name: "折刀深蹲", reps: "3x40" },
+                { name: "支撑深蹲", reps: "3x30" }, { name: "半深蹲", reps: "2x50" },
+                { name: "标准深蹲", reps: "2x30" }, { name: "窄距深蹲", reps: "2x25" },
+                { name: "偏重深蹲", reps: "2x20es" }, { name: "单腿半深蹲", reps: "2x20es" },
+                { name: "单腿深蹲", reps: "2x20es" }, { name: "单腿囚徒深蹲", reps: "2x20es" }
+            ]
+        },
+        pullup: { 
+            name: "引体向上", 
+            icon: "🎯", 
+            category: "cc1",
+            muscles: ["lats", "biceps", "rhomboids"], 
+            levels: [
+                { name: "垂直拉", reps: "3x40" }, { name: "水平拉", reps: "3x30" },
+                { name: "折刀引体", reps: "3x20" }, { name: "半引体向上", reps: "2x15" },
+                { name: "标准引体向上", reps: "2x10" }, { name: "窄距引体向上", reps: "2x10" },
+                { name: "偏重引体向上", reps: "2x9es" }, { name: "单臂半引体向上", reps: "2x8es" },
+                { name: "单臂引体向上", reps: "2x7es" }, { name: "单臂单腿引体", reps: "1x6es" }
+            ]
+        },
+        legraise: { 
+            name: "举腿", 
+            icon: "🔥", 
+            category: "cc1",
+            muscles: ["abs", "hipflexors"], 
+            levels: [
+                { name: "坐姿屈膝", reps: "3x50" }, { name: "仰卧抬膝", reps: "3x40" },
+                { name: "仰卧屈举腿", reps: "3x30" }, { name: "仰卧直举腿", reps: "2x25" },
+                { name: "悬垂屈膝", reps: "2x20" }, { name: "悬垂屈举腿", reps: "2x15" },
+                { name: "悬垂直举腿", reps: "2x15" }, { name: "悬垂单腿举", reps: "2x10es" },
+                { name: "悬垂L举腿", reps: "2x10" }, { name: "悬垂V举腿", reps: "2x10" }
+            ]
+        },
+        bridge: { 
+            name: "桥", 
+            icon: "🌉", 
+            category: "cc1",
+            muscles: ["spinal", "hamstrings", "glutes"], 
+            levels: [
+                { name: "短桥", reps: "3x50" }, { name: "直桥", reps: "3x40" },
+                { name: "高低桥", reps: "3x30" }, { name: "顶桥", reps: "2x25" },
+                { name: "半桥", reps: "2x20" }, { name: "标准桥", reps: "2x15" },
+                { name: "高低桥行走", reps: "2x10" }, { name: "半桥站立", reps: "2x8" },
+                { name: "单臂桥", reps: "2x6es" }, { name: "铁板桥", reps: "1x5" }
+            ]
+        },
+        handstand: { 
+            name: "倒立撑", 
+            icon: "🤸", 
+            category: "cc1",
+            muscles: ["delts", "triceps", "core"], 
+            levels: [
+                { name: "靠墙顶立", reps: "3x2min" }, { name: "乌鸦式", reps: "3x1min" },
+                { name: "靠墙倒立", reps: "3x2min" }, { name: "半倒立撑", reps: "3x20" },
+                { name: "标准倒立撑", reps: "2x15" }, { name: "窄距倒立撑", reps: "2x12" },
+                { name: "偏重倒立撑", reps: "2x10es" }, { name: "单臂半倒立撑", reps: "2x8es" },
+                { name: "单臂倒立撑", reps: "2x6es" }, { name: "单臂单腿倒立撑", reps: "1x5es" }
+            ]
+        }
+    };
+
+    // CC2 - Support/Armor (三件宝)
+    const cc2Data = {
+        neck: {
+            name: "颈部训练",
+            icon: "🛡️",
+            category: "cc2",
+            muscles: ["neck", "traps"],
+            description: "防车祸颈椎损伤，强化颈部支撑力",
+            levels: [
+                { name: "静态桥式颈部支撑", reps: "3x30s" },
+                { name: "桥式颈部滚动", reps: "3x20" },
+                { name: "俯卧抬头", reps: "3x20" },
+                { name: "桥式颈部行走", reps: "3x10步" },
+                { name: "前桥颈部支撑", reps: "2x30s" },
+                { name: "单臂桥式颈部", reps: "2x20s各侧" },
+                { name: "铁板桥颈部", reps: "2x15s" },
+                { name: "颈部俯卧撑", reps: "2x10" },
+                { name: "头倒立", reps: "2x60s" },
+                { name: "头倒立行走", reps: "1x10步" }
+            ]
+        },
+        grip: {
+            name: "握力与前臂",
+            icon: "✊",
+            category: "cc2",
+            muscles: ["forearms", "grip", "hands"],
+            description: "强化抓握力，保护腕关节",
+            levels: [
+                { name: "指尖俯卧撑", reps: "3x20" },
+                { name: "毛巾引体悬吊", reps: "3x30s" },
+                { name: "单杠悬垂", reps: "3x60s" },
+                { name: "偏重悬吊", reps: "3x30s各侧" },
+                { name: "单臂悬吊", reps: "2x30s各侧" },
+                { name: "指尖引体向上", reps: "2x5" },
+                { name: "爆发抓握", reps: "2x10" },
+                { name: "拇指锁悬吊", reps: "2x20s" },
+                { name: "单指引体", reps: "2x3各指" },
+                { name: "虎爪功", reps: "1x5min" }
+            ]
+        },
+        side: {
+            name: "侧链/人旗",
+            icon: "🏴",
+            category: "cc2",
+            muscles: ["obliques", "serratus", "core"],
+            description: "侧向核心力量，终极人旗技能",
+            levels: [
+                { name: "侧平板支撑", reps: "3x30s各侧" },
+                { name: "侧平板抬髋", reps: "3x15各侧" },
+                { name: "悬垂侧举腿", reps: "3x10各侧" },
+                { name: "人旗准备式", reps: "3x20s各侧" },
+                { name: "人旗降式", reps: "3x5各侧" },
+                { name: "人旗静态", reps: "2x10s" },
+                { name: "人旗抬腿", reps: "2x5" },
+                { name: "单臂人旗准备", reps: "2x10s各侧" },
+                { name: "人旗行走", reps: "2x5步" },
+                { name: "完全人旗", reps: "1x30s" }
+            ]
+        },
+        calves: {
+            name: "小腿训练",
+            icon: "🦶",
+            category: "cc2",
+            muscles: ["calves", "ankles"],
+            description: "跟腱强化，踝关节保护",
+            levels: [
+                { name: "站姿提踵", reps: "3x30" },
+                { name: "单腿提踵", reps: "3x20各侧" },
+                { name: "深蹲提踵", reps: "3x20" },
+                { name: "台阶提踵", reps: "3x25" },
+                { name: "台阶单腿提踵", reps: "3x15各侧" },
+                { name: "爆发提踵", reps: "3x15" },
+                { name: "单腿爆发提踵", reps: "3x10各侧" },
+                { name: "提踵行走", reps: "2x20步" },
+                { name: "单腿静态提踵", reps: "2x60s各侧" },
+                { name: "金刚提踵", reps: "1x50" }
+            ]
+        }
+    };
+
+    // Explosive Calisthenics - Six Powers (六功)
+    const explosiveData = {
+        clap_pushup: {
+            name: "爆发俯卧撑",
+            icon: "👏",
+            category: "explosive",
+            muscles: ["chest", "triceps", "power"],
+            description: "击掌、超距击掌，推离地面",
+            requirement: "需先掌握标准俯卧撑第5式",
+            levels: [
+                { name: "爆发跪姿俯卧撑", reps: "3x10" },
+                { name: "标准击掌俯卧撑", reps: "3x8" },
+                { name: "超距击掌", reps: "3x6" },
+                { name: "三重击掌", reps: "2x5" },
+                { name: "背后击掌", reps: "2x5" },
+                { name: "单臂击掌准备", reps: "2x3各侧" },
+                { name: "单臂击掌", reps: "2x3各侧" },
+                { name: "超人俯卧撑", reps: "2x5" },
+                { name: "三击掌", reps: "2x3" },
+                { name: "腾空俯卧撑", reps: "1x5" }
+            ]
+        },
+        jump_squat: {
+            name: "爆发深蹲",
+            icon: "🚀",
+            category: "explosive",
+            muscles: ["quads", "glutes", "power"],
+            description: "跳箱、深蹲跳，下肢爆发力",
+            requirement: "需先掌握标准深蹲第5式",
+            levels: [
+                { name: "深蹲跳", reps: "3x10" },
+                { name: "跳箱", reps: "3x8" },
+                { name: "高跳箱", reps: "3x6" },
+                { name: "单腿跳箱准备", reps: "3x5各侧" },
+                { name: "单腿跳箱", reps: "3x3各侧" },
+                { name: "深蹲跳远", reps: "3x5" },
+                { name: "单腿跳远", reps: "2x4各侧" },
+                { name: "连续跳箱", reps: "2x5" },
+                { name: "高台跳下接跳", reps: "2x5" },
+                { name: "单腿高跳", reps: "1x3各侧" }
+            ]
+        },
+        kip_pullup: {
+            name: "爆发引体",
+            icon: "⚡",
+            category: "explosive",
+            muscles: ["lats", "biceps", "power"],
+            description: "高拉、击胸，拉过横杠",
+            requirement: "需先掌握标准引体向上第5式",
+            levels: [
+                { name: "爆发引体准备", reps: "3x5" },
+                { name: "引体击胸", reps: "3x5" },
+                { name: "引体过腹", reps: "3x3" },
+                { name: "引体过腰", reps: "2x3" },
+                { name: "单臂高拉准备", reps: "2x3各侧" },
+                { name: "单臂高拉", reps: "2x2各侧" },
+                { name: "双力臂准备", reps: "2x3" },
+                { name: "双力臂", reps: "2x2" },
+                { name: "单力臂", reps: "1x1各侧" },
+                { name: "暴力上杠", reps: "1x3" }
+            ]
+        },
+        dragon_flag: {
+            name: "龙旗/爆发举腿",
+            icon: "🐉",
+            category: "explosive",
+            muscles: ["abs", "core", "power"],
+            description: "李小龙招牌动作，核心爆发力",
+            requirement: "需先掌握标准举腿第5式",
+            levels: [
+                { name: "龙旗准备式", reps: "3x10s" },
+                { name: "龙旗降式", reps: "3x5" },
+                { name: "龙旗静态", reps: "3x20s" },
+                { name: "龙旗摇摆", reps: "3x5" },
+                { name: "单腿龙旗", reps: "2x5各侧" },
+                { name: "单臂龙旗准备", reps: "2x3各侧" },
+                { name: "站立龙旗准备", reps: "2x5" },
+                { name: "爆发举腿", reps: "2x5" },
+                { name: "龙旗行走", reps: "2x5步" },
+                { name: "完全龙旗", reps: "1x10" }
+            ]
+        },
+        bridge_kip: {
+            name: "桥式爆发",
+            icon: "🏃",
+            category: "explosive",
+            muscles: ["spinal", "glutes", "power"],
+            description: "桥跳、从桥姿势弹射站立",
+            requirement: "需先掌握标准桥第5式",
+            levels: [
+                { name: "桥式摇摆", reps: "3x10" },
+                { name: "桥跳准备", reps: "3x5" },
+                { name: "低桥跳", reps: "3x3" },
+                { name: "标准桥跳", reps: "3x3" },
+                { name: "高桥跳", reps: "2x3" },
+                { name: "单腿桥跳", reps: "2x3各侧" },
+                { name: "桥式旋转", reps: "2x5各侧" },
+                { name: "桥式弹射", reps: "2x3" },
+                { name: "连续桥跳", reps: "2x5" },
+                { name: "铁板桥跳", reps: "1x3" }
+            ]
+        },
+        handstand_launch: {
+            name: "倒立爆发",
+            icon: "🤾",
+            category: "explosive",
+            muscles: ["delts", "triceps", "power"],
+            description: "倒立撑跳跃、发射",
+            requirement: "需先掌握标准倒立撑第5式",
+            levels: [
+                { name: "倒立冲击", reps: "3x10" },
+                { name: "倒立跳跃", reps: "3x5" },
+                { name: "倒立俯卧撑跳", reps: "3x3" },
+                { name: "倒立击掌", reps: "2x3" },
+                { name: "倒立超距击掌", reps: "2x3" },
+                { name: "单臂倒立冲击", reps: "2x3各侧" },
+                { name: "倒立跳箱", reps: "2x3" },
+                { name: "自由倒立撑", reps: "2x5" },
+                { name: "倒立行走", reps: "2x10步" },
+                { name: "倒立三连击", reps: "1x3" }
+            ]
+        }
+    };
+
+    // All exercises combined for lookup
+    const allExercises = { ...cc1Data, ...cc2Data, ...explosiveData };
+
+    // Achievements
+    const achievements = [
+        { id: 'first', name: '初出茅庐', desc: '完成首次训练', icon: '🎯', xp: 100 },
+        { id: 'week', name: '周战士', desc: '连续7天训练', icon: '🔥', xp: 500 },
+        { id: 'month', name: '月度野兽', desc: '连续30天训练', icon: '👑', xp: 2000 },
+        { id: 'pushup-5', name: '推力觉醒', desc: '俯卧撑第5式', icon: '💪', xp: 300 },
+        { id: 'squat-5', name: '下肢力量', desc: '深蹲第5式', icon: '🦵', xp: 300 },
+        { id: 'pullup-5', name: '拉力精通', desc: '引体向上第5式', icon: '🎯', xp: 300 },
+        { id: 'bridge-5', name: '脊柱钢铁', desc: '桥第5式', icon: '🌉', xp: 300 },
+        { id: 'handstand-5', name: '倒立大师', desc: '倒立撑第5式', icon: '🤸', xp: 300 },
+        { id: 'legraise-5', name: '核心撕裂者', desc: '举腿第5式', icon: '🔥', xp: 300 },
+        { id: 'all-5', name: '六艺精通', desc: '所有六艺第5式', icon: '🥋', xp: 2000 },
+        { id: 'one-arm-pushup', name: '单臂神力', desc: '完成单臂俯卧撑', icon: '⚡', xp: 5000 },
+        { id: 'master', name: '囚徒大师', desc: '任意动作第10式', icon: '🏆', xp: 10000 },
+        // CC2 Achievements
+        { id: 'neck-start', name: '护颈者', desc: '开始颈部训练', icon: '🛡️', xp: 200 },
+        { id: 'human-flag', name: '人旗飘扬', desc: '完成人旗第10式', icon: '🏴', xp: 3000 },
+        { id: 'grip-master', name: '铁爪', desc: '握力训练第10式', icon: '✊', xp: 2500 },
+        { id: 'cc2-complete', name: '无懈可击', desc: '完成所有CC2第5式', icon: '🔰', xp: 1500 },
+        // Explosive Achievements
+        { id: 'clap-start', name: '爆发力觉醒', desc: '完成首次击掌俯卧撑', icon: '👏', xp: 300 },
+        { id: 'box-jump', name: '飞箱者', desc: '完成跳箱第5式', icon: '🚀', xp: 800 },
+        { id: 'dragon-master', name: '龙之传人', desc: '完成龙旗第10式', icon: '🐉', xp: 5000 },
+        { id: 'explosive-5', name: '雷霆万钧', desc: '六功均达第5式', icon: '⚡', xp: 3000 }
+    ];
+
+    // State Management
+    let state = {
+        xp: 0,
+        level: 1,
+        streak: 0,
+        logs: (typeof Storage !== 'undefined' && localStorage) ? JSON.parse(localStorage.getItem('ccLogs_ultimate_v3') || '[]') : [],
+        progress: JSON.parse(localStorage.getItem('ccProgress_ultimate_v3') || '{}') || {},
+        unlockedAchievements: (typeof Storage !== 'undefined' && localStorage) ? JSON.parse(localStorage.getItem('ccAchievements_ultimate_v3') || '[]') : [],
+        activeWorkout: null,
+        workoutStartTime: null,
+        workoutTimer: null,
+        currentTrainingTab: 'cc1',
+        // 计时器系统
+        timer: {
+            active: false,
+            type: null, // rest, hold, tabata, gtg
+            startTime: null,
+            endTime: null,
+            interval: null,
+            currentRound: 0,
+            totalRounds: 0,
+            workTime: 0,
+            restTime: 0,
+            display: "00:00"
+        }
+    };
+
+    let charts = {};
+
+    // Initialization
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('Convict OS v6.0 启动中...');
+
+        // 全局错误捕获
+        window.onerror = function(msg, url, line, col, error) {
+            console.error('全局错误:', msg, '行:', line, '列:', col);
+            return false;
+        };
+
+        try {
+            initDashboard();
+        renderAllTraining();
+        calculateNutrition();
+        renderAchievements();
+        generateAIRecommendation();
+            console.log("初始化完成");
+        } catch(e) {
+            console.error("初始化错误:", e);
+            alert("初始化失败: " + e.message);
+        }
+    });
+
+    // Navigation
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.getElementById(`tab-${tab}`).classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            if (btn.dataset.tab === tab) {
+                btn.classList.remove('text-gray-400');
+                btn.classList.add('text-orange-500');
+            } else {
+                btn.classList.add('text-gray-400');
+                btn.classList.remove('text-orange-500');
+            }
+        });
+        document.getElementById('mobile-menu').classList.add('hidden');
+        if (tab === 'analytics') updateAnalyticsView();
+    }
+
+    function toggleMobileMenu() {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // Training Sub-Tabs
+    function switchTrainingTab(tab) {
+        state.currentTrainingTab = tab;
+
+        // Update buttons
+        document.querySelectorAll('.tab-btn, .tab-btn-cc2, .tab-btn-explosive').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        if (tab === 'cc1') {
+            document.getElementById('btn-cc1').classList.add('active');
+            document.getElementById('training-cc1').classList.remove('hidden');
+            document.getElementById('training-cc2').classList.add('hidden');
+            document.getElementById('training-explosive').classList.add('hidden');
+        } else if (tab === 'cc2') {
+            document.getElementById('btn-cc2').classList.add('active');
+            document.getElementById('training-cc1').classList.add('hidden');
+            document.getElementById('training-cc2').classList.remove('hidden');
+            document.getElementById('training-explosive').classList.add('hidden');
+        } else if (tab === 'explosive') {
+            document.getElementById('btn-explosive').classList.add('active');
+            document.getElementById('training-cc1').classList.add('hidden');
+            document.getElementById('training-cc2').classList.add('hidden');
+            document.getElementById('training-explosive').classList.remove('hidden');
+        }
+    }
+
+    // Dashboard Logic
+    function initDashboard() {
+        // Calculate XP from achievements and logs
+        state.xp = state.unlockedAchievements.reduce((sum, id) => {
+            const ach = achievements.find(a => a.id === id);
+            return sum + (ach ? ach.xp : 0);
+        }, 0) + (state.logs.length * 50);
+
+        state.level = Math.floor(state.xp / 1000) + 1;
+
+        document.getElementById('xp-display').textContent = state.xp.toLocaleString();
+        document.getElementById('level-display').textContent = state.level;
+        document.getElementById('total-workouts').textContent = state.logs.length;
+
+        // CC1 Progress
+        let cc1Completed = 0;
+        Object.keys(cc1Data).forEach(key => {
+            for (let i = 0; i < 10; i++) {
+                if (state.progress[`${key}_${i}`]) cc1Completed++;
+            }
+        });
+        document.getElementById('completion-rate').textContent = Math.round(cc1Completed / 60 * 100) + '%';
+
+        // CC2 Progress
+        let cc2Completed = 0;
+        Object.keys(cc2Data).forEach(key => {
+            for (let i = 0; i < 10; i++) {
+                if (state.progress[`${key}_${i}`]) cc2Completed++;
+            }
+        });
+        document.getElementById('cc2-progress').textContent = Math.round(cc2Completed / 40 * 100) + '%';
+
+        // Explosive Progress
+        let expCompleted = 0;
+        Object.keys(explosiveData).forEach(key => {
+            for (let i = 0; i < 10; i++) {
+                if (state.progress[`${key}_${i}`]) expCompleted++;
+            }
+        });
+        document.getElementById('explosive-progress').textContent = Math.round(expCompleted / 60 * 100) + '%';
+
+        calculateStreak();
+        updateMuscleMap();
+
+        if (state.logs.length === 0) {
+            document.getElementById('system-status-text').textContent = 'STANDBY - 等待首次训练';
+            document.getElementById('system-status-text').className = 'text-yellow-500';
+        } else {
+            document.getElementById('system-status-text').textContent = 'ONLINE - 系统运行中';
+            document.getElementById('system-status-text').className = 'text-green-500';
+        }
+    }
+
+    function calculateStreak() {
+        if (state.logs.length === 0) {
+            document.getElementById('streak-display').textContent = '0';
+            return;
+        }
+
+        const sortedLogs = [...state.logs].sort((a, b) => new Date(b.date) - new Date(a.date));
+        const lastDate = new Date(sortedLogs[0].date);
+        const now = new Date();
+        const diffDays = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));
+
+        if (diffDays > 1) {
+            document.getElementById('streak-display').textContent = '0';
+            state.streak = 0;
+            return;
+        }
+
+        let streak = 1;
+        for (let i = 1; i < sortedLogs.length; i++) {
+            const curr = new Date(sortedLogs[i-1].date);
+            const prev = new Date(sortedLogs[i].date);
+            const dayDiff = Math.floor((curr - prev) / (1000 * 60 * 60 * 24));
+
+            if (dayDiff === 1) {
+                streak++;
+            } else {
+                break;
+            }
+        }
+
+        state.streak = streak;
+        document.getElementById('streak-display').textContent = streak;
+    }
+
+    function updateMuscleMap() {
+        if (state.logs.length === 0) return;
+
+        const now = new Date();
+        const recentLogs = state.logs.filter(log => {
+            const logDate = new Date(log.date);
+            return (now - logDate) / (1000 * 60 * 60) < 48;
+        });
+
+        const muscleLoad = {};
+        recentLogs.forEach(log => {
+            log.exercises.forEach(ex => {
+                const exData = allExercises[ex.id];
+                if (exData && exData.muscles) {
+                    exData.muscles.forEach(m => {
+                        muscleLoad[m] = (muscleLoad[m] || 0) + (ex.sets * 10);
+                    });
+                }
+            });
+        });
+
+        const parts = document.querySelectorAll('.muscle-part');
+        parts.forEach(part => {
+            const muscle = part.getAttribute('data-muscle');
+            const load = muscleLoad[muscle] || 0;
+
+            if (load === 0) {
+                part.setAttribute('fill', 'url(#gradGray)');
+                part.setAttribute('stroke', '#4b5563');
+            } else if (load < 50) {
+                part.setAttribute('fill', 'url(#gradGreen)');
+                part.setAttribute('stroke', '#22c55e');
+            } else if (load < 100) {
+                part.setAttribute('fill', 'url(#gradYellow)');
+                part.setAttribute('stroke', '#eab308');
+            } else {
+                part.setAttribute('fill', 'url(#gradRed)');
+                part.setAttribute('stroke', '#ef4444');
+            }
+        });
+    }
+
+    // AI Recommendation
+    function generateAIRecommendation() {
+        try {
+            const container = document.getElementById('ai-recommendation');
+            if (!container) {
+                console.error('AI推荐容器未找到');
+                return;
+            }
+
+            if (!state || !state.logs) {
+                container.innerHTML = '<div class="text-gray-400">数据加载中...</div>';
+                return;
+            }
+
+            if (state.logs.length === 0) {
+            container.innerHTML = `
+                <div class="text-gray-400">
+                    <p class="mb-2">欢迎使用 Convict OS Ultimate！我是你的AI训练顾问。</p>
+                    <p class="mb-2">系统已升级为完整版，包含：</p>
+                    <ul class="list-disc list-inside mt-2 space-y-1 text-gray-500">
+                        <li><span class="text-orange-500">六艺十式</span> - 基础力量体系</li>
+                        <li><span class="text-cyan-500">三件宝</span> - 颈部、握力、侧链支援训练</li>
+                        <li><span class="text-red-500">爆发力六功</span> - 击掌、跳箱、龙旗等</li>
+                    </ul>
+                    <p class="mt-2 text-sm">建议从<span class="text-orange-500 font-bold">六艺第一式</span>开始建立基础，之后再解锁支援与爆发力训练。</p>
+                </div>
+            `;
+            return;
+        }
+
+        const last7Days = state.logs.filter(log => {
+            const daysAgo = (new Date() - new Date(log.date)) / (1000 * 60 * 60 * 24);
+            return daysAgo <= 7;
+        });
+
+        // Check CC1 foundation
+        const cc1Levels = Object.keys(cc1Data).map(ex => getCurrentLevel(ex));
+        const avgCC1 = cc1Levels.reduce((a,b) => a+b, 0) / cc1Levels.length;
+
+        let html = '<div class="space-y-2">';
+
+        if (avgCC1 < 5) {
+            html += `<p><span class="text-orange-500">🎯 基础建设期：</span>您的六艺平均水平为第${Math.floor(avgCC1)}式。建议继续巩固基础力量，暂不急于爆发力训练。</p>`;
+        } else if (avgCC1 >= 5 && avgCC1 < 8) {
+            html += `<p><span class="text-cyan-500">🛡️ 支援强化建议：</span>基础已稳固！建议开始加入<span class="text-cyan-400">CC2三件宝</span>训练，强化薄弱环节预防伤病。</p>`;
+        } else if (avgCC1 >= 8) {
+            html += `<p><span class="text-red-500">⚡ 爆发力解锁：</span>您已达到高阶水平！可以尝试<span class="text-red-400">六功爆发力</span>训练，发挥最大潜能。</p>`;
+        }
+
+        if (last7Days.length < 3) {
+            html += `<p><span class="text-yellow-500">📊 训练频率：</span>本周仅训练${last7Days.length}次，建议增加至3-4次。</p>`;
+        }
+
+        // Check weak points in CC2
+        const neckLevel = getCurrentLevel('neck');
+        const gripLevel = getCurrentLevel('grip');
+        if (neckLevel < 3 && avgCC1 > 5) {
+            html += `<p><span class="text-cyan-500">🛡️ 弱点提醒：</span>颈部训练仅第${neckLevel}式，「车祸颈」风险较高，建议加强。</p>`;
+        }
+        if (gripLevel < 3 && avgCC1 > 5) {
+            html += `<p><span class="text-cyan-500">✊ 握力短板：</span>握力不足会限制引体向上进步，建议增加毛巾悬吊训练。</p>`;
+        }
+
+        html += '</div>';
+        container.innerHTML = html;
+            } catch(e) {
+                console.error('AI分析错误:', e);
+                const container = document.getElementById('ai-recommendation');
+                if (container) {
+                    container.innerHTML = '<div class="text-red-400">分析出错，请刷新重试</div>';
+                }
+            }
+        }
+
+    function getCurrentLevel(exId) {
+        for (let i = 9; i >= 0; i--) {
+            if (state.progress[`${exId}_${i}`]) return i + 1;
+        }
+        return 0;
+    }
+
+    // Training Render Functions
+    function renderAllTraining() {
+        renderCC1();
+        renderCC2();
+        renderExplosive();
+    }
+
+    function renderCC1() {
+        const container = document.getElementById('training-container-cc1');
+        container.innerHTML = renderExerciseGroup(cc1Data, 'cc1');
+    }
+
+    function renderCC2() {
+        const container = document.getElementById('training-container-cc2');
+        container.innerHTML = renderExerciseGroup(cc2Data, 'cc2');
+    }
+
+    function renderExplosive() {
+        const container = document.getElementById('training-container-explosive');
+        container.innerHTML = renderExerciseGroup(explosiveData, 'explosive');
+    }
+
+    function renderExerciseGroup(dataObj, category) {
+        let html = '';
+        Object.entries(dataObj).forEach(([exId, exData]) => {
+            const progress = calculateProgress(exId, 10);
+            const currentLevel = getCurrentLevel(exId);
+            const completedClass = category === 'cc2' ? 'completed-cc2' : category === 'explosive' ? 'completed-explosive' : 'completed';
+
+            html += `
+                <div class="glass-panel rounded-2xl p-6 border ${category === 'cc2' ? 'border-cyan-900/30' : category === 'explosive' ? 'border-red-900/30' : 'border-white/5'}">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="text-4xl">${exData.icon}</div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-2xl font-bold text-white">${exData.name}</h3>
+                                    ${category === 'cc2' ? '<span class="category-badge-cc2 text-xs px-2 py-0.5 rounded">支援</span>' : 
+                                      category === 'explosive' ? '<span class="category-badge-explosive text-xs px-2 py-0.5 rounded">爆发</span>' : ''}
+                                </div>
+                                <div class="text-sm ${category === 'cc2' ? 'text-cyan-600' : category === 'explosive' ? 'text-red-600' : 'text-gray-500'}">
+                                    ${exData.muscles.join(' · ')} ${currentLevel > 0 ? `· 当前: 第${currentLevel}式` : ''}
+                                </div>
+                                ${exData.description ? `<div class="text-xs text-gray-600 mt-1">${exData.description}</div>` : ''}
+                                ${exData.requirement ? `<div class="text-xs text-yellow-600 mt-1">⚠️ ${exData.requirement}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold ${category === 'cc2' ? 'text-cyan-500' : category === 'explosive' ? 'text-red-500' : 'text-orange-500'} font-tech">${progress}%</div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        ${exData.levels.map((level, idx) => `
+                            <div class="level-card rounded-lg p-3 cursor-pointer ${state.progress[`${exId}_${idx}`] ? completedClass : ''}" 
+                                 onclick="toggleLevel('${exId}', ${idx}, '${category}')">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold ${state.progress[`${exId}_${idx}`] ? (category === 'cc2' ? 'text-cyan-400' : category === 'explosive' ? 'text-red-400' : 'text-green-500') : 'text-gray-500'}">第${idx+1}式</span>
+                                    ${state.progress[`${exId}_${idx}`] ? '✓' : ''}
+                                </div>
+                                <div class="font-bold text-white text-sm truncate">${level.name}</div>
+                                <div class="text-xs text-gray-500 font-mono">${level.reps}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        });
+        return html;
+    }
+
+    function calculateProgress(exId, total) {
+        let completed = 0;
+        for (let i = 0; i < total; i++) {
+            if (state.progress[`${exId}_${i}`]) completed++;
+        }
+        return completed * (100 / total);
+    }
+
+    function toggleLevel(exId, idx, category) {
+        const key = `${exId}_${idx}`;
+        state.progress[key] = !state.progress[key];
+        localStorage.setItem('ccProgress_ultimate_v3', JSON.stringify(state.progress));
+
+        // Re-render current view
+        if (category === 'cc1') renderCC1();
+        else if (category === 'cc2') renderCC2();
+        else if (category === 'explosive') renderExplosive();
+
+        initDashboard();
+        generateAIRecommendation();
+        checkAchievements();
+    }
+
+    // Workout Functions
+    function quickStart(mode) {
+        const messages = {
+            strength: '力量模式启动：专注慢速六艺训练，控制节奏，建立肌肉基础。',
+            mass: '增肌模式启动：缩短休息时间，增加容量，追求泵感。',
+            gtg: 'GTG模式启动：高频低强度，分散训练，神经适应。',
+            explosive: '⚡ 爆发模式：注意！爆发力训练需要充分热身，建议在力量基础牢固后进行。每组全力输出，完全恢复后再进行下一组。'
+        };
+        alert(messages[mode] || '训练模式已启动！');
+    }
+
+    function startWorkout() {
+        state.activeWorkout = { date: new Date().toISOString(), exercises: [] };
+        state.workoutStartTime = Date.now();
+        document.getElementById('workout-modal').classList.remove('hidden');
+        document.getElementById('workout-exercises').innerHTML = '';
+        addExerciseToWorkout();
+
+        state.workoutTimer = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - state.workoutStartTime) / 1000);
+            const hrs = Math.floor(elapsed / 3600).toString().padStart(2, '0');
+            const mins = Math.floor((elapsed % 3600) / 60).toString().padStart(2, '0');
+            const secs = (elapsed % 60).toString().padStart(2, '0');
+            document.getElementById('workout-timer').textContent = `${hrs}:${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function closeWorkoutModal() {
+        if (confirm('放弃本次训练？')) {
+            clearInterval(state.workoutTimer);
+            document.getElementById('workout-modal').classList.add('hidden');
+            state.activeWorkout = null;
+        }
+    }
+
+    function addExerciseToWorkout() {
+        const container = document.getElementById('workout-exercises');
+        const id = 'ex-' + Date.now();
+
+        const options = [];
+        // Add CC1
+        options.push('<optgroup label="六艺力量">');
+        Object.entries(cc1Data).forEach(([k,v]) => {
+            const level = getCurrentLevel(k);
+            options.push(`<option value="${k}">${v.name} ${level > 0 ? '(L' + level + ')' : ''}</option>`);
+        });
+        options.push('</optgroup>');
+
+        // Add CC2
+        options.push('<optgroup label="三件宝 (支援)">');
+        Object.entries(cc2Data).forEach(([k,v]) => {
+            const level = getCurrentLevel(k);
+            options.push(`<option value="${k}">${v.name} ${level > 0 ? '(L' + level + ')' : ''}</option>`);
+        });
+        options.push('</optgroup>');
+
+        // Add Explosive
+        options.push('<optgroup label="六功 (爆发)">');
+        Object.entries(explosiveData).forEach(([k,v]) => {
+            const level = getCurrentLevel(k);
+            options.push(`<option value="${k}">${v.name} ${level > 0 ? '(L' + level + ')' : ''}</option>`);
+        });
+        options.push('</optgroup>');
+
+        const div = document.createElement('div');
+        div.className = 'glass-panel rounded-xl p-4 mb-3 border border-white/10';
+        div.innerHTML = `
+            <div class="flex justify-between items-center mb-3">
+                <select class="exercise-select bg-black border border-gray-700 rounded px-3 py-2 text-white text-sm w-full mr-2" onchange="updateLevelDisplay(this)">
+                    ${options.join('')}
+                </select>
+                <button onclick="this.parentElement.parentElement.remove()" class="text-red-500 hover:text-red-400">×</button>
+            </div>
+            <div class="text-xs text-gray-500 mb-2 current-level-display">建议选择适合当前水平的动作</div>
+            <div class="space-y-2 sets-container">
+                <div class="flex gap-2">
+                    <input type="number" placeholder="次数/秒数" class="flex-1 bg-black/50 border border-gray-700 rounded px-3 py-2 text-white text-center text-sm">
+                    <input type="number" placeholder="RPE 1-10" class="w-20 bg-black/50 border border-gray-700 rounded px-3 py-2 text-white text-center text-sm" value="8">
+                    <button onclick="logSet(this)" class="px-4 py-2 bg-orange-600/20 border border-orange-600/50 text-orange-500 rounded text-sm hover:bg-orange-600/30">记录</button>
+                </div>
+            </div>
+            <div class="mt-2 text-xs text-gray-500 sets-summary"></div>
+        `;
+        container.appendChild(div);
+        updateLevelDisplay(div.querySelector('select'));
+    }
+
+    function updateLevelDisplay(select) {
+        const exId = select.value;
+        const exData = allExercises[exId];
+        if (!exData) return;
+
+        const level = getCurrentLevel(exId);
+        const levelName = level > 0 ? exData.levels[level-1].name : exData.levels[0].name;
+        const display = select.parentElement.nextElementSibling;
+
+        let colorClass = 'text-gray-500';
+        if (exData.category === 'cc1') colorClass = level > 0 ? 'text-orange-500' : 'text-gray-500';
+        else if (exData.category === 'cc2') colorClass = level > 0 ? 'text-cyan-500' : 'text-gray-500';
+        else if (exData.category === 'explosive') colorClass = level > 0 ? 'text-red-500' : 'text-gray-500';
+
+        display.className = `text-xs mb-2 ${colorClass}`;
+        display.textContent = `当前掌握：${levelName} ${level > 0 ? '(第' + level + '式)' : '(建议从第1式开始)'}`;
+    }
+
+    function logSet(btn) {
+        const row = btn.parentElement;
+        const reps = row.querySelector('input[placeholder="次数/秒数"]').value;
+        const rpe = row.querySelector('input[placeholder="RPE 1-10"]').value;
+
+        if (!reps) return;
+
+        const summary = row.parentElement.nextElementSibling;
+        summary.textContent += (summary.textContent ? ' | ' : '已记录：') + `${reps}次@RPE${rpe}`;
+
+        const newRow = row.cloneNode(true);
+        newRow.querySelector('button').textContent = '记录';
+        newRow.querySelectorAll('input').forEach(input => input.value = '');
+        row.parentElement.appendChild(newRow);
+
+        btn.textContent = '✓';
+        btn.classList.remove('bg-orange-600/20', 'border-orange-600/50', 'text-orange-500');
+        btn.classList.add('bg-green-600/20', 'border-green-600', 'text-green-500');
+
+        // 自动打开计时器面板并建议休息（安全调用）
+        try {
+            const timerPanel = document.getElementById('timer-panel');
+            if (timerPanel && timerPanel.classList.contains('hidden')) {
+                toggleTimerPanel();
+            }
+        } catch(e) {
+            console.log('计时器面板未就绪');
+        }
+
+        // 根据RPE自动建议休息时间
+        let restTime = 60; // 默认60秒
+        if (rpe >= 9) restTime = 120;
+        else if (rpe >= 7) restTime = 90;
+        else if (rpe <= 5) restTime = 45;
+
+        document.getElementById('timer-status').textContent = `建议休息 ${restTime} 秒 (RPE${rpe})`;
+
+        // 高亮推荐的休息按钮
+        const restButtons = document.querySelectorAll('#timer-panel button[onclick^="startRestTimer"]');
+        restButtons.forEach(btn => {
+            btn.classList.remove('ring-2', 'ring-orange-500');
+            if (btn.textContent.includes(restTime)) {
+                btn.classList.add('ring-2', 'ring-orange-500');
+            }
+        });
+    }
+
+    function finishWorkout() {
+        clearInterval(state.workoutTimer);
+
+        const exercises = [];
+        document.querySelectorAll('#workout-exercises > div').forEach(exDiv => {
+            const exType = exDiv.querySelector('.exercise-select').value;
+            const summary = exDiv.querySelector('.sets-summary').textContent;
+            const sets = summary.split(' | ').filter(s => s.includes('次')).length;
+            if (sets > 0) exercises.push({ id: exType, sets: sets });
+        });
+
+        if (exercises.length === 0) {
+            alert('请至少记录一组训练');
+            return;
+        }
+
+        state.activeWorkout.exercises = exercises;
+        state.activeWorkout.duration = Date.now() - state.workoutStartTime;
+        state.logs.unshift(state.activeWorkout);
+
+        localStorage.setItem('ccLogs_ultimate_v3', JSON.stringify(state.logs));
+
+        document.getElementById('workout-modal').classList.add('hidden');
+        state.activeWorkout = null;
+
+        initDashboard();
+        generateAIRecommendation();
+        checkAchievements();
+
+        const bonusXP = exercises.length * 50;
+        alert(`训练完成！获得 ${bonusXP} XP
+包含动作：${exercises.map(e => allExercises[e.id]?.name || e.id).join(', ')}`);
+    }
+
+    // ==================== 计时器系统 ====================
+
+    function toggleTimerPanel() {
+        const panel = document.getElementById('timer-panel');
+        if (panel.classList.contains('hidden')) {
+            panel.classList.remove('hidden');
+            showTimerMode('rest');
+        } else {
+            panel.classList.add('hidden');
+            stopTimer();
+        }
+    }
+
+    function showTimerMode(mode) {
+        document.getElementById('tabata-settings').classList.add('hidden');
+        document.getElementById('hold-settings').classList.add('hidden');
+        document.getElementById('gtg-display').classList.add('hidden');
+
+        const icon = document.getElementById('timer-type-icon');
+        const label = document.getElementById('timer-type-label');
+        const round = document.getElementById('timer-round');
+
+        state.timer.type = mode;
+
+        switch(mode) {
+            case 'rest':
+                icon.textContent = '⏱️';
+                label.textContent = '组间休息';
+                label.className = 'font-bold text-orange-500';
+                round.classList.add('hidden');
+                break;
+            case 'hold':
+                icon.textContent = '🧘';
+                label.textContent = '静态保持';
+                label.className = 'font-bold text-cyan-500';
+                document.getElementById('hold-settings').classList.remove('hidden');
+                round.classList.add('hidden');
+                break;
+            case 'tabata':
+                icon.textContent = '⚡';
+                label.textContent = 'Tabata';
+                label.className = 'font-bold text-red-500';
+                document.getElementById('tabata-settings').classList.remove('hidden');
+                round.classList.remove('hidden');
+                break;
+            case 'gtg':
+                icon.textContent = '🔄';
+                label.textContent = 'GTG';
+                label.className = 'font-bold text-purple-500';
+                document.getElementById('gtg-display').classList.remove('hidden');
+                round.classList.add('hidden');
+                updateGTGDisplay();
+                break;
+        }
+    }
+
+    function toggleTimerMode(mode) {
+        stopTimer();
+        showTimerMode(mode);
+    }
+
+    function startRestTimer(seconds) {
+        stopTimer();
+        state.timer.type = 'rest';
+        state.timer.endTime = Date.now() + (seconds * 1000);
+        state.timer.totalTime = seconds;
+
+        updateTimerDisplay(seconds);
+        document.getElementById('timer-status').textContent = '休息中...';
+        document.getElementById('timer-display').className = 'text-6xl font-bold font-mono text-orange-500 tracking-wider';
+
+        state.timer.interval = setInterval(() => {
+            const remaining = Math.ceil((state.timer.endTime - Date.now()) / 1000);
+            if (remaining <= 0) {
+                timerComplete();
+            } else {
+                updateTimerDisplay(remaining);
+                updateTimerProgress(remaining, state.timer.totalTime);
+            }
+        }, 100);
+
+        state.timer.active = true;
+    }
+
+    function startHoldTimer(seconds) {
+        stopTimer();
+        state.timer.type = 'hold';
+        state.timer.startTime = Date.now();
+        state.timer.totalTime = seconds;
+
+        updateTimerDisplay(0);
+        document.getElementById('timer-status').textContent = '保持中...';
+        document.getElementById('timer-display').className = 'text-6xl font-bold font-mono text-cyan-500 tracking-wider';
+
+        state.timer.interval = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - state.timer.startTime) / 1000);
+            updateTimerDisplay(elapsed);
+            updateTimerProgress(elapsed, seconds);
+            if (elapsed >= seconds) {
+                timerComplete();
+            }
+        }, 100);
+
+        state.timer.active = true;
+    }
+
+    function startCustomHold() {
+        const time = prompt('输入保持时间（秒）:', '60');
+        if (time && !isNaN(time)) {
+            startHoldTimer(parseInt(time));
+        }
+    }
+
+    function startTabata() {
+        stopTimer();
+        const workTime = parseInt(document.getElementById('tabata-work').value) || 20;
+        const restTime = parseInt(document.getElementById('tabata-rest').value) || 10;
+        const rounds = parseInt(document.getElementById('tabata-rounds').value) || 8;
+
+        state.timer.type = 'tabata';
+        state.timer.workTime = workTime;
+        state.timer.restTime = restTime;
+        state.timer.totalRounds = rounds;
+        state.timer.currentRound = 1;
+        state.timer.isWorkPhase = true;
+
+        runTabataRound();
+    }
+
+    function runTabataRound() {
+        const isWork = state.timer.isWorkPhase;
+        const duration = isWork ? state.timer.workTime : state.timer.restTime;
+        state.timer.endTime = Date.now() + (duration * 1000);
+        state.timer.totalTime = duration;
+
+        updateTimerRoundDisplay();
+        document.getElementById('timer-status').textContent = isWork ? '💪 工作中...' : '☕ 休息中...';
+        document.getElementById('timer-display').className = isWork 
+            ? 'text-6xl font-bold font-mono text-red-500 tracking-wider' 
+            : 'text-6xl font-bold font-mono text-green-500 tracking-wider';
+
+        state.timer.interval = setInterval(() => {
+            const remaining = Math.ceil((state.timer.endTime - Date.now()) / 1000);
+            if (remaining <= 0) {
+                clearInterval(state.timer.interval);
+                if (isWork) {
+                    state.timer.isWorkPhase = false;
+                    playTimerSound('work-complete');
+                    runTabataRound();
+                } else {
+                    state.timer.currentRound++;
+                    if (state.timer.currentRound <= state.timer.totalRounds) {
+                        state.timer.isWorkPhase = true;
+                        playTimerSound('rest-complete');
+                        runTabataRound();
+                    } else {
+                        timerComplete();
+                    }
+                }
+            } else {
+                updateTimerDisplay(remaining);
+                updateTimerProgress(remaining, duration);
+            }
+        }, 100);
+
+        state.timer.active = true;
+        if (isWork) playTimerSound('start');
+    }
+
+    let gtgCount = 0;
+    function recordGTG() {
+        gtgCount++;
+        updateGTGDisplay();
+        playTimerSound('gtg');
+        const btn = event.target;
+        const originalText = btn.textContent;
+        btn.textContent = '✓ 已记录';
+        btn.classList.add('bg-green-600');
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.classList.remove('bg-green-600');
+        }, 1000);
+    }
+
+    function updateGTGDisplay() {
+        document.getElementById('gtg-count').textContent = gtgCount;
+    }
+
+    function updateTimerDisplay(seconds) {
+        const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const secs = (seconds % 60).toString().padStart(2, '0');
+        document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+    }
+
+    function updateTimerProgress(current, total) {
+        const percent = ((total - current) / total) * 100;
+        document.getElementById('timer-progress').style.width = `${percent}%`;
+    }
+
+    function updateTimerRoundDisplay() {
+        document.getElementById('timer-round').textContent = 
+            `轮次 ${state.timer.currentRound}/${state.timer.totalRounds}`;
+    }
+
+    function timerComplete() {
+        stopTimer();
+        playTimerSound('complete');
+        document.getElementById('timer-status').textContent = '✅ 完成!';
+        document.getElementById('timer-display').classList.add('animate-pulse');
+        setTimeout(() => {
+            document.getElementById('timer-display').classList.remove('animate-pulse');
+        }, 3000);
+    }
+
+    function stopTimer() {
+        if (state.timer.interval) {
+            clearInterval(state.timer.interval);
+            state.timer.interval = null;
+        }
+        state.timer.active = false;
+        document.getElementById('timer-status').textContent = '已暂停';
+        document.getElementById('timer-progress').style.width = '0%';
+    }
+
+    function playTimerSound(type) {
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            switch(type) {
+                case 'start':
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                    break;
+                case 'work-complete':
+                    oscillator.frequency.value = 600;
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                    break;
+                case 'rest-complete':
+                    oscillator.frequency.value = 1000;
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(1500, audioContext.currentTime + 0.1);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                    break;
+                case 'complete':
+                    [0, 0.2, 0.4].forEach((delay, i) => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.value = 1200 + (i * 200);
+                        gain.gain.setValueAtTime(0.3, audioContext.currentTime + delay);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + delay + 0.3);
+                        osc.start(audioContext.currentTime + delay);
+                        osc.stop(audioContext.currentTime + delay + 0.3);
+                    });
+                    break;
+                case 'gtg':
+                    oscillator.frequency.value = 500;
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.05);
+                    break;
+            }
+        } catch(e) {
+            console.log('音频播放失败:', e);
+        }
+    }
+
+    // Nutrition
+    function calculateNutrition() {
+        const weight = parseFloat(document.getElementById('nut-weight').value) || 70;
+        const bodyfat = parseFloat(document.getElementById('nut-bodyfat').value) || 15;
+        const activity = parseFloat(document.getElementById('nut-activity').value) || 1.55;
+        const goal = document.getElementById('nut-goal').value;
+
+        const lbm = weight * (1 - bodyfat / 100);
+        const bmr = 370 + (21.6 * lbm);
+        const tdee = bmr * activity;
+
+        let target = tdee;
+        if (goal === 'cut') target -= 500;
+        if (goal === 'bulk') target += 300;
+        if (goal === 'power') target += 200; // Explosive training needs energy
+
+        const protein = weight * (goal === 'power' ? 2.2 : 2); // More protein for explosive
+        const fat = (target * 0.25) / 9;
+        const carbs = (target - (protein * 4) - (target * 0.25)) / 4;
+
+        document.getElementById('calories').textContent = Math.round(target).toLocaleString();
+        document.getElementById('protein').textContent = Math.round(protein) + 'g';
+        document.getElementById('carbs').textContent = Math.round(carbs) + 'g';
+        document.getElementById('fats').textContent = Math.round(fat) + 'g';
+    }
+
+    // Analytics
+    function updateAnalyticsView() {
+        if (state.logs.length === 0) {
+            document.getElementById('analytics-empty').classList.remove('hidden');
+            document.getElementById('analytics-content').classList.add('hidden');
+        } else {
+            document.getElementById('analytics-empty').classList.add('hidden');
+            document.getElementById('analytics-content').classList.remove('hidden');
+            initCharts();
+        }
+    }
+
+    function initCharts() {
+        if (typeof Chart === 'undefined' || !Chart.version) {
+            console.log('Chart.js未加载，跳过图表初始化');
+            return;
+        }
+        // Destroy existing charts
+        Object.values(charts).forEach(chart => chart?.destroy?.());
+
+        // Volume Chart
+        const volData = getVolumeData();
+        charts.volume = new Chart(document.getElementById('volume-chart'), {
+            type: 'line',
+            data: {
+                labels: volData.labels,
+                datasets: [{
+                    label: '总训练量',
+                    data: volData.data,
+                    borderColor: '#f97316',
+                    backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666' } },
+                    x: { grid: { display: false }, ticks: { color: '#666' } }
+                }
+            }
+        });
+
+        // CC1 Radar
+        const cc1Progress = Object.keys(cc1Data).map(k => calculateProgress(k, 10));
+        charts.radar = new Chart(document.getElementById('radar-chart'), {
+            type: 'radar',
+            data: {
+                labels: Object.values(cc1Data).map(d => d.name),
+                datasets: [{
+                    data: cc1Progress,
+                    backgroundColor: 'rgba(249, 115, 22, 0.2)',
+                    borderColor: '#f97316',
+                    pointBackgroundColor: '#f97316'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        angleLines: { color: 'rgba(255,255,255,0.05)' },
+                        pointLabels: { color: '#999' },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // CC2 Radar
+        const cc2Progress = Object.keys(cc2Data).map(k => calculateProgress(k, 10));
+        charts.cc2Radar = new Chart(document.getElementById('cc2-radar-chart'), {
+            type: 'radar',
+            data: {
+                labels: Object.values(cc2Data).map(d => d.name),
+                datasets: [{
+                    data: cc2Progress,
+                    backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                    borderColor: '#06b6d4',
+                    pointBackgroundColor: '#06b6d4'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        angleLines: { color: 'rgba(255,255,255,0.05)' },
+                        pointLabels: { color: '#999' },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // Explosive Radar
+        const expProgress = Object.keys(explosiveData).map(k => calculateProgress(k, 10));
+        charts.expRadar = new Chart(document.getElementById('explosive-radar-chart'), {
+            type: 'radar',
+            data: {
+                labels: Object.values(explosiveData).map(d => d.name),
+                datasets: [{
+                    data: expProgress,
+                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                    borderColor: '#ef4444',
+                    pointBackgroundColor: '#ef4444'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        angleLines: { color: 'rgba(255,255,255,0.05)' },
+                        pointLabels: { color: '#999' },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    function getVolumeData() {
+        const labels = [];
+        const data = [];
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            labels.push(d.toLocaleDateString('zh-CN', {weekday: 'short'}));
+
+            const dayLogs = state.logs.filter(log => new Date(log.date).toDateString() === d.toDateString());
+            data.push(dayLogs.reduce((sum, log) => sum + log.exercises.reduce((e, ex) => e + ex.sets, 0), 0));
+        }
+        return {labels, data};
+    }
+
+    // Achievements
+    function renderAchievements() {
+        try {
+            const unlockedEl = document.getElementById('achievements-unlocked');
+            const totalEl = document.getElementById('achievements-total');
+            const gridEl = document.getElementById('achievements-grid');
+
+            if (!unlockedEl || !totalEl || !gridEl) {
+                console.error('成就DOM元素未找到');
+                return;
+            }
+
+            if (!state || !state.unlockedAchievements) {
+                unlockedEl.textContent = '0';
+                totalEl.textContent = '18';
+                return;
+            }
+
+            unlockedEl.textContent = state.unlockedAchievements.length;
+        document.getElementById('achievements-total').textContent = achievements.length;
+
+        document.getElementById('achievements-grid').innerHTML = achievements.map(ach => {
+            const unlocked = state.unlockedAchievements.includes(ach.id);
+            return `
+                <div class="achievement-badge rounded-xl p-4 text-center ${unlocked ? 'unlocked' : ''} cursor-pointer hover:scale-105 transition-transform" onclick="alert('${ach.name}\n${ach.desc}\n奖励: ${ach.xp} XP')">
+                    <div class="text-4xl mb-2">${ach.icon}</div>
+                    <div class="text-sm font-bold ${unlocked ? 'text-yellow-500' : 'text-gray-600'}">${ach.name}</div>
+                    ${unlocked ? '<div class="text-xs text-green-500 mt-1">✓ 已解锁</div>' : '<div class="text-xs text-gray-600 mt-1">未解锁</div>'}
+                </div>
+            `;
+        }).join('');
+        } catch(e) {
+            console.error('渲染成就错误:', e);
+        }
+    }
+
+    function checkAchievements() {
+        try {
+            if (!state || !state.unlockedAchievements) return;
+
+            // Basic achievements
+            if (state.logs && state.logs.length >= 1 && !state.unlockedAchievements.includes('first')) unlockAchievement('first');
+        if (state.streak >= 7 && !state.unlockedAchievements.includes('week')) unlockAchievement('week');
+        if (state.streak >= 30 && !state.unlockedAchievements.includes('month')) unlockAchievement('month');
+
+        // CC1 Level 5
+        if (getCurrentLevel('pushup') >= 5 && !state.unlockedAchievements.includes('pushup-5')) unlockAchievement('pushup-5');
+        if (getCurrentLevel('squat') >= 5 && !state.unlockedAchievements.includes('squat-5')) unlockAchievement('squat-5');
+        if (getCurrentLevel('pullup') >= 5 && !state.unlockedAchievements.includes('pullup-5')) unlockAchievement('pullup-5');
+        if (getCurrentLevel('bridge') >= 5 && !state.unlockedAchievements.includes('bridge-5')) unlockAchievement('bridge-5');
+        if (getCurrentLevel('handstand') >= 5 && !state.unlockedAchievements.includes('handstand-5')) unlockAchievement('handstand-5');
+        if (getCurrentLevel('legraise') >= 5 && !state.unlockedAchievements.includes('legraise-5')) unlockAchievement('legraise-5');
+
+        // All at level 5 (CC1)
+        const allAt5 = ['pushup', 'squat', 'pullup', 'bridge', 'handstand', 'legraise'].every(ex => getCurrentLevel(ex) >= 5);
+        if (allAt5 && !state.unlockedAchievements.includes('all-5')) unlockAchievement('all-5');
+
+        // Master achievements
+        if (getCurrentLevel('pushup') >= 10 && !state.unlockedAchievements.includes('one-arm-pushup')) unlockAchievement('one-arm-pushup');
+
+        // Check any level 10
+        const allExIds = [...Object.keys(cc1Data), ...Object.keys(cc2Data), ...Object.keys(explosiveData)];
+        const hasLevel10 = allExIds.some(ex => getCurrentLevel(ex) >= 10);
+        if (hasLevel10 && !state.unlockedAchievements.includes('master')) unlockAchievement('master');
+
+        // CC2 Achievements
+        if (getCurrentLevel('neck') >= 1 && !state.unlockedAchievements.includes('neck-start')) unlockAchievement('neck-start');
+        if (getCurrentLevel('side') >= 10 && !state.unlockedAchievements.includes('human-flag')) unlockAchievement('human-flag');
+        if (getCurrentLevel('grip') >= 10 && !state.unlockedAchievements.includes('grip-master')) unlockAchievement('grip-master');
+
+        const cc2At5 = Object.keys(cc2Data).every(ex => getCurrentLevel(ex) >= 5);
+        if (cc2At5 && !state.unlockedAchievements.includes('cc2-complete')) unlockAchievement('cc2-complete');
+
+        // Explosive Achievements
+        if (getCurrentLevel('clap_pushup') >= 1 && !state.unlockedAchievements.includes('clap-start')) unlockAchievement('clap-start');
+        if (getCurrentLevel('jump_squat') >= 5 && !state.unlockedAchievements.includes('box-jump')) unlockAchievement('box-jump');
+        if (getCurrentLevel('dragon_flag') >= 10 && !state.unlockedAchievements.includes('dragon-master')) unlockAchievement('dragon-master');
+
+        const expAt5 = Object.keys(explosiveData).every(ex => getCurrentLevel(ex) >= 5);
+        if (expAt5 && !state.unlockedAchievements.includes('explosive-5')) unlockAchievement('explosive-5');
+        } catch(e) {
+            console.error('成就检查错误:', e);
+        }
+    }
+
+    function unlockAchievement(id) {
+        try {
+            if (!state || !state.unlockedAchievements || !id) return;
+            if (!state.unlockedAchievements.includes(id)) {
+                state.unlockedAchievements.push(id);
+            localStorage.setItem('ccAchievements_ultimate_v3', JSON.stringify(state.unlockedAchievements));
+            renderAchievements();
+            initDashboard();
+
+            const ach = achievements.find(a => a.id === id);
+            // Show custom notification instead of alert for better UX
+            const notif = document.createElement('div');
+            notif.className = 'fixed top-20 right-4 bg-gradient-to-r from-yellow-900/90 to-orange-900/90 border border-yellow-500/50 text-white p-4 rounded-xl shadow-2xl z-50 animate-bounce';
+            notif.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="text-3xl">${ach.icon}</div>
+                    <div>
+                        <div class="font-bold text-yellow-400">成就解锁！</div>
+                        <div class="text-sm">${ach.name}</div>
+                        <div class="text-xs text-yellow-600">+${ach.xp} XP</div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(notif);
+            setTimeout(() => { if(notif && notif.remove) notif.remove(); }, 3000);
+            }
+        } catch(e) {
+            console.error('解锁成就错误:', e);
+        }
+    }
+
+    // Data Import/Export
+    function exportData() {
+        const data = {
+            version: 'ultimate_v6.0',
+            exportDate: new Date().toISOString(),
+            logs: state.logs,
+            progress: state.progress,
+            achievements: state.unlockedAchievements,
+            xp: state.xp,
+            level: state.level
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `convict_os_backup_${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+    }
+
+    function importData(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (confirm(`导入备份?
+训练记录: ${data.logs?.length || 0}条
+成就: ${data.achievements?.length || 0}个
+进度条目: ${Object.keys(data.progress || {}).length}项`)) {
+                    if (data.logs) state.logs = data.logs;
+                    if (data.progress) state.progress = data.progress;
+                    if (data.achievements) state.unlockedAchievements = data.achievements;
+
+                    localStorage.setItem('ccLogs_ultimate_v3', JSON.stringify(state.logs));
+                    localStorage.setItem('ccProgress_ultimate_v3', JSON.stringify(state.progress));
+                    localStorage.setItem('ccAchievements_ultimate_v3', JSON.stringify(state.unlockedAchievements));
+
+                    location.reload();
+                }
+            } catch(err) {
+                alert('导入失败: 文件格式错误');
+            }
+        };
+        reader.readAsText(file);
+        input.value = '';
+    }
+    </script>
+    <div id="load-status" style="position:fixed;bottom:10px;right:10px;background:rgba(0,0,0,0.8);color:#f97316;padding:10px;border-radius:5px;font-size:12px;z-index:9999;">加载中...</div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var status = document.getElementById('load-status');
+            if (status) status.innerHTML = '✅ 系统就绪';
+            setTimeout(function() { if (status) status.style.display = 'none'; }, 3000);
+        });
+    </script>
+</body>
+</html>
